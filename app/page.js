@@ -356,17 +356,7 @@ ${video.previewVideo}
   const getSectionNavLabel = (section) => {
     if (language === 'en' && section.nameEn) return section.nameEn;
     if (language === 'hi' && section.nameHi) return section.nameHi;
-    const navLabels = {
-      pune: t.pune,
-      maharashtra: t.maharashtra,
-      crime: t.crime || 'क्राइम',
-      india: t.india,
-      tech: t.tech,
-      startup: t.startup,
-      politics: t.politics,
-      sports: t.sports,
-    };
-    return navLabels[section.slug] || section.name;
+    return section.name || section.slug;
   };
 
   const filteredVideos = activeFormatFilter === 'all' 
