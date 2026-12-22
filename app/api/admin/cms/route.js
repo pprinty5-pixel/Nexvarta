@@ -4,6 +4,8 @@ import path from 'path';
 
 const storePath = path.join(process.cwd(), 'data', 'cmsStore.json');
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request) {
   try {
 
@@ -12,7 +14,11 @@ export async function GET(request) {
     }
     const fileContent = fs.readFileSync(storePath, 'utf8');
     const data = JSON.parse(fileContent);
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      },
+    });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

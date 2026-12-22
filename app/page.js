@@ -74,7 +74,7 @@ export default function HomePage() {
 
   // Fetch Live Data from Admin CMS API
   useEffect(() => {
-    fetch('/api/admin/cms')
+    fetch('/api/admin/cms', { cache: 'no-store' })
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data) {
@@ -82,7 +82,7 @@ export default function HomePage() {
           if (data.breakingTickers) setCurrentTickers(data.breakingTickers);
           if (data.tickerSpeed) setTickerSpeed(Number(data.tickerSpeed));
           if (data.nexvartaShorts) setCurrentShorts(data.nexvartaShorts);
-          if (data.newsSections) setCurrentSections(data.newsSections);
+          if (Array.isArray(data.newsSections)) setCurrentSections(data.newsSections);
           if (data.subscriptionPlan) setCurrentPlan(data.subscriptionPlan);
           if (data.creatorVideos) setCreatorVideos(data.creatorVideos);
           if (data.liveTv) setCurrentLiveTv(data.liveTv);
@@ -170,11 +170,11 @@ export default function HomePage() {
             window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
           }
         }, 400);
-      } else if (['pune', 'maharashtra', 'crime', 'india', 'tech', 'startup', 'politics', 'sports'].includes(hash)) {
-        setActiveTab(hash);
+      } else {
         setTimeout(() => {
           const el = document.getElementById(hash);
-          if (el) {
+          if (el && el.classList.contains('news-category-section')) {
+            setActiveTab(hash);
             const headerOffset = 80;
             const elementPosition = el.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
@@ -353,6 +353,22 @@ ${video.previewVideo}
     }, 60);
   };
 
+  const getSectionNavLabel = (section) => {
+    if (language === 'en' && section.nameEn) return section.nameEn;
+    if (language === 'hi' && section.nameHi) return section.nameHi;
+    const navLabels = {
+      pune: t.pune,
+      maharashtra: t.maharashtra,
+      crime: t.crime || 'क्राइम',
+      india: t.india,
+      tech: t.tech,
+      startup: t.startup,
+      politics: t.politics,
+      sports: t.sports,
+    };
+    return navLabels[section.slug] || section.name;
+  };
+
   const filteredVideos = activeFormatFilter === 'all' 
     ? creatorVideos 
     : creatorVideos.filter(v => v.format === activeFormatFilter);
@@ -480,71 +496,20 @@ ${video.previewVideo}
             >
               {t.home}
             </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'pune' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('pune', 'pune')}
-              title={t.pune}
-            >
-              {t.pune}
-            </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'maharashtra' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('maharashtra', 'maharashtra')}
-              title={t.maharashtra}
-            >
-              {t.maharashtra}
-            </button>
-
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'crime' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('crime', 'crime')}
-              title={t.crime || 'क्राइम'}
-            >
-              {t.crime || 'क्राइम'}
-            </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'india' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('india', 'india')}
-              title={t.india}
-            >
-              {t.india}
-            </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'tech' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('tech', 'tech')}
-              title={t.tech}
-            >
-              {t.tech}
-            </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'startup' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('startup', 'startup')}
-              title={t.startup}
-            >
-              {t.startup}
-            </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'politics' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('politics', 'politics')}
-              title={t.politics}
-            >
-              {t.politics}
-            </button>
-            <button 
-              type="button"
-              className={`nav-link ${activeTab === 'sports' ? 'active' : ''}`}
-              onClick={() => handleCategoryNav('sports', 'sports')}
-              title={t.sports}
-            >
-              {t.sports}
-            </button>
+            {currentSections.map((section) => {
+              const label = getSectionNavLabel(section);
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  className={`nav-link ${activeTab === section.slug ? 'active' : ''}`}
+                  onClick={() => handleCategoryNav(section.slug, section.slug)}
+                  title={label}
+                >
+                  {label}
+                </button>
+              );
+            })}
             <button 
               type="button"
               className={`nav-link ${activeTab === 'video' ? 'active' : ''}`}
@@ -1150,11 +1115,19 @@ ${video.previewVideo}
             <div className="footer-col">
               <h4>Categories</h4>
               <ul>
-                <li><a href="#pune">Pune News</a></li>
-                <li><a href="#maharashtra">Maharashtra</a></li>
-                <li><a href="#india">India</a></li>
-                <li><a href="#tech">Technology</a></li>
-                <li><a href="#sports">Sports</a></li>
+                {currentSections.map((section) => (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleCategoryNav(section.slug, section.slug);
+                      }}
+                    >
+                      {getSectionNavLabel(section)}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
 

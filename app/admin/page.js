@@ -200,7 +200,7 @@ export default function AdminDashboardPage() {
   const fetchCmsData = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/cms');
+      const res = await fetch('/api/admin/cms', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setCmsData(data);
